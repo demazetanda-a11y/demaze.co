@@ -1,0 +1,94 @@
+// Ensure the script runs only after the DOM is fully loaded
+document.addEventListener("DOMContentLoaded", () => {
+    
+    // --- 1. SMOOTH SCROLLING FOR NAVIGATION LINKS ---
+    // Select all links in the nav menu
+    const navLinks = document.querySelectorAll("nav a");
+
+    navLinks.forEach(link => {
+        link.addEventListener("click", e => {
+            // Check if the link points to an internal ID
+            if (link.getAttribute("href").startsWith("#")) {
+                e.preventDefault(); // Stop standard jump
+
+                const targetId = link.getAttribute("href").substring(1);
+                const targetSection = document.getElementById(targetId);
+
+                if (targetSection) {
+                    // Smoothly scroll to the target section
+                    targetSection.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }
+            }
+        });
+    });
+
+    // --- 2. FADE-IN ON SCROLL ANIMATION ---
+    // Select all elements with the 'fade-in' class
+    const fadeInElements = document.querySelectorAll(".fade-in");
+
+    const observerOptions = {
+        root: null, // use the viewport
+        threshold: 0.15, // Trigger when 15% of the element is visible
+        rootMargin: "0px"
+    };
+
+    // Callback function when element enters the viewport
+    const fadeInCallback = (entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                // Add the class that triggers the CSS transition
+                entry.target.classList.add("visible");
+                // Stop observing this element once it has faded in
+                observer.unobserve(entry.target);
+            }
+        });
+    };
+
+    // Create the Intersection Observer
+    const fadeInObserver = new IntersectionObserver(fadeInCallback, observerOptions);
+
+    // Attach the observer to each element
+    fadeInElements.forEach(element => {
+        fadeInObserver.observe(element);
+    });
+
+    // --- 3. ACTIVE NAVIGATION LINK HIGHLIGHTING ---
+    const allSections = document.querySelectorAll("main section");
+
+    window.addEventListener("scroll", () => {
+        let currentSectionId = "";
+
+        allSections.forEach(section => {
+            // Get the section's position relative to the viewport
+            const sectionTop = section.offsetTop;
+            const sectionHeight = section.offsetHeight;
+
+            // Check if we have scrolled into this section
+            // (We subtract nav offset and a buffer)
+            if (window.scrollY >= (sectionTop - 150)) {
+                currentSectionId = section.getAttribute("id");
+            }
+        });
+
+        // Update the 'active' class on nav links
+        navLinks.forEach(link => {
+            link.classList.remove("active");
+            if (link.getAttribute("href") === `#${currentSectionId}`) {
+                link.classList.add("active");
+            }
+        });
+    });
+
+    // --- 4. FORM FEEDBACK (SUPINFO Mini-Projet Mock) ---
+    const contactForm = document.querySelector("#contact form");
+    if (contactForm) {
+        contactForm.addEventListener("submit", (e) => {
+            e.preventDefault(); // Stop actual form submission for this project
+            alert("Merci Demaze! Votre message a été 'simulé' avec succès. C'est le comportement professionnel attendu pour ce mini-projet d'admission.");
+            contactForm.reset(); // Clear the form
+        });
+    }
+});
